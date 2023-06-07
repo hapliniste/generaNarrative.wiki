@@ -29,9 +29,13 @@ The ultimate goal would be to dynamically generate 3D shots to be used as CN dep
 
 ELEMENTS TO CREATE:
 Scene Generator: (DB ~> scene, with description of what happens)
+
 Dialogue Generator: (scene ~> dialogue, with each character, what they say, what they do, and the API calls (which affect the DB and may not come from characters, like from the system?)
+
 Shot Generator: (dialogue -> for each line of dialogue, we use a static system to generate the shot info such as the scene, the camera location, etc... It outputs the images to put as controlnet)
+
 Image Generator: with this shot data format, we generate the final images by making several passes of ComfyUI using the right controlnet and prompt.
+
 Video Generator: generates dialogues, sound effects and puts them on the images to produce the video.
 
 Streamer: loads the shots and strings them together for streaming.
