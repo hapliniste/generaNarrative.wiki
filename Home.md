@@ -1,47 +1,37 @@
 Welcome to the generaNarrative wiki!
 
+The idea is to create a fully AI-made animated series. The concept is a fusion between Spongebob on YouTube and the system of agents in a village (https://betterprogramming.pub/implement-generative-agent-with-local-llm-guidance-and-langchain-full-features-fa57655f3de1) to realize a genuine evolution over time.
 
-L'idée est de faire une série animée entièrement en IA.
-Partir sur un concept entre Spongebob sur youtube, mélangé au système d'agents dans un village (https://betterprogramming.pub/implement-generative-agent-with-local-llm-guidance-and-langchain-full-features-fa57655f3de1) pour faire une vraie évolution dans le temps.
+The graphics would be done in anime style, possibly based on existing content and controlnets for consistency, and to enable a wide variety of scenes without many generation bugs.
 
-Les graphismes seraient fait en mode anime, possiblement en se basant sur du contenu et des controlnet pour avoir qqch de consistant et qui peut montrer plein de scènes sans avoir trop de bug de génération.
+This project will comprise several parts:
 
-Il faudra plusieurs parties:
+Story Generator:
+We need to create a structure for different elements such as characters with their characteristics (gender, job, ...) and they can evolve through API calls made by GPT. We need to think through this, but we can consider:
 
-Générateur d'histoire:
-On créer une structure pour les différents éléments comme des personnages qui ont des caractéristiques (sexe, travail, ...) et ils peuvent évoluer via des appels API fait par GPT. Il faudrait mieux y réfléchir, mais on pourrait faire:
+Locations/Scenes: name, description, characters (and their roles like resident, worker, etc.), images, 3D scenes, APIs, ...
+This defines the location templates to be used for the graphics of the scene, what will happen in the scene, and the characters that are part of it. GPT will take care, with the selected scene (either by AI or some static method?), of generating an interesting scenario for the scene using the elements at hand (which are up-to-date).
+There could be changes, like someone getting fired and finding a job in another building, or even people having a child, ...
 
-Lieus / scenes : nom, description, personnages (et leur rôle comme habitant, travailleur, etc),  images, scenes 3d, APIs, ... 
-Ca définit les templates de lieu a utiliser pour les graphismes de la scene, ce qui se passera dans la scene et les personnages qui en font partie. GPT se charge, avec la scène sélectionnée (soit par IA soit pas du statique?), de générer un scénario de scene intéressant et utilisant les élément a disposition (et qui sont à jour).
-Il peut y avoir des changement, comme qqun qui se fait virer et trouve un job dans un autre batiment, voir même des gens qui ont un enfant, ...
+Characters: name, images (bases on which to base via controlnet), voice, description, API (for job change and others)
 
-Personnages : nom, images (bases sur lesquels se baser via controlnet), voix, description, API (pour changement de job et autres)
+Over time, I could add scenes, APIs, and others or even control the story by adding specific content (suggest a scene to be created by recommending this when generating a scene from a location, character, or other) and creating characters, for example.
 
+We could even have a website where people could vote for new characters or other things, or even base this on the subreddit.
 
+Ultimately, we could even have a GPT that automatically checks the subreddit every X days and looks at the top posts to try to change the story, create characters, establish relationships, etc. The weebs would love this.
 
-Au fil du temps, je pourrais ajouter des scenes, APIs et autres ou même contrôler l'histoire en ajoutant du contenu spécifique (conseiller une scene à faire en recommandant ça lorsqu'on génère une scène d'un lieu, personnage ou autre) et créer des personnages par ex. 
+Image Generator:
+We need to generate images, and possibly even animate them one day if it's possible, for the scenes.
+We should decompose the scenes into several shots separated by dialogues (but two dialogues could possibly be on the same shot?).
+For this, we will need to use resources at our disposal such as the controlnet referenced scenes, the referenced characters and possibly even 3D renders with good camera angles, etc.
+The ultimate goal would be to dynamically generate 3D shots to be used as CN depth, using a hard-coded generation script (which characters should be in the shot, where it is located,...) and masks, to make dedicated passes for each character. Something similar to what is done in ComfyUI, where we can define bounding boxes for generation (thus for each character we will have their bounding box, and we would generate an img2img from the base image with the reference controlnet, etc. to make the character perfect. It would also help to make only this character talk, etc. rather than with a global generation).
 
+ELEMENTS TO CREATE:
+Scene Generator: (DB ~> scene, with description of what happens)
+Dialogue Generator: (scene ~> dialogue, with each character, what they say, what they do, and the API calls (which affect the DB and may not come from characters, like from the system?)
+Shot Generator: (dialogue -> for each line of dialogue, we use a static system to generate the shot info such as the scene, the camera location, etc... It outputs the images to put as controlnet)
+Image Generator: with this shot data format, we generate the final images by making several passes of ComfyUI using the right controlnet and prompt.
+Video Generator: generates dialogues, sound effects and puts them on the images to produce the video.
 
-On pourrait même avoir un site ou on pourrait voter des nouveaux personnages ou autre, ou même se baser sur le subreddit pour ça.
-
-Ultimement, on pourrait même avoir un GPT qui regarde automatiquement le subreddittout les X jours et regarde les top posts pour tenter de changer l'histoire, créer des personnages, faire se passer les ship, etc. Les weebs adoreraient.
-
-
-
-Générateur d'images:
-Il faudra générer des images, et même possiblement les animer un jour si c'est possible, pour les scènes. 
-Il faudrait décomposer les scènes en plusieurs plans démarqués par les dialogues (mais 2 dialogues peuvent possiblement être sur le même plan?).
-Pour cela, il faudra utiliser les ressources a disposition comme les scenes en controlnet reference, les perso en reference et possiblement même des rendus 3D avec angles de camera bien etc. 
-L'ultime de l'ultime serait de générer dynamiquement en 3D les plans pour s'en servir de CN depth, en utilisant un script de génération en dur (quels persos doivent être dans le plan, ou ça se situe,...) et des masques, pour faire différentes passes dédiées pour chaque personnage. Un truc un peu comme sur ComfyUI sauf erreur, ou on peut définir des bounding box pour la génération (donc pour chaque perso on aura sa bounding box, et on générerait en img2img de l'image de base avec le controlnet reference, etc pour faire le perso parfaitement. Ca aiderait aussi pour faire que ce perso uniquement soit en train de parler, etc plutôt que avec une génération globale).
-
-
-
-ELEMENTS A CREER:
-Generateur de scenes : (DB ~> scene, avec description de ce qui se passe)
-Gen.  de dialogues : (scene ~> dialogue, avec a chaque fois le personnage, ce qu'il dit, ce qu'il fait, et les appels API (qui impactent la DB et peuvent ne pas venir de personnages, genre du system?)
-Gen. de plan : (dialogue -> pour chaque ligne de dialogue, on utilise un système statique pour générer les infos de plan comme la scène, l'emplacement de la cam, etc... Ca sort les images a mettre comme controlnet)
-Gen. d'images : avec ce format de donnée de plan, on génère les images finales en faisant plusieurs pass de ComfyUI utilisant les bons controlnet et prompt.
-Gen video : génère les dialogues, bruitages et les met sur les images pour donner de la vidéo.
-
-Streameur : charge les plans et les met bout à bout pour les stream
-
+Streamer: loads the shots and strings them together for streaming.
